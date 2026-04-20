@@ -10,6 +10,7 @@ extern FILE *yyin;
 %token ID INT_CONST
 %token ADDOP MULOP ASSIGN
 %token SEMICOLON LPAREN RPAREN
+%token BRACE
 
 %%
 
@@ -22,13 +23,19 @@ statement:
       declaration
     | assignment
     | while_stmt
+    | block
+    ;
+
+block:
+    BRACE program BRACE
+    { printf("Valid Block\n"); }
     ;
 
 while_stmt:
     WHILE LPAREN expression RPAREN statement
     { printf("Valid WHILE Statement\n"); }
     ;
-    
+
 declaration:
     TYPE ID SEMICOLON
     { printf("Valid Declaration\n"); }

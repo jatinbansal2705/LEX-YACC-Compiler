@@ -14,6 +14,7 @@ int yywrap(void){ return 1; }
 
 "+"|"-" { return ADDOP; }
 "*"|"/" { return MULOP; }
+"{"|"}" { return BRACE; }
 "=" { return ASSIGN; }
 
 ";" { return SEMICOLON; }
