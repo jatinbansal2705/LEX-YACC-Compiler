@@ -13,6 +13,10 @@ extern FILE *yyin;
 %token RELOP ASSIGN ADDOP MULOP
 %token SEMICOLON COMMA LPAREN RPAREN BRACE
 
+/* 🔥 Fix for dangling else */
+%nonassoc IFX
+%nonassoc ELSE
+
 %%
 
 program:
@@ -26,40 +30,54 @@ statement:
     | if_stmt
     | while_stmt
     | block
+    | return_stmt
     ;
 
+/* Declaration */
 declaration:
     TYPE ID SEMICOLON
     { printf("Valid Declaration\n"); }
     ;
 
+/* Assignment */
 assignment:
     ID ASSIGN expression SEMICOLON
     { printf("Valid Assignment\n"); }
     ;
 
+/* 🔥 Fixed IF-ELSE */
 if_stmt:
-    IF LPAREN condition RPAREN statement
+    IF LPAREN condition RPAREN statement %prec IFX
     { printf("Valid IF Statement\n"); }
   | IF LPAREN condition RPAREN statement ELSE statement
     { printf("Valid IF-ELSE Statement\n"); }
     ;
 
+/* While */
 while_stmt:
     WHILE LPAREN condition RPAREN statement
     { printf("Valid WHILE Statement\n"); }
     ;
 
+/* Block */
 block:
     BRACE program BRACE
     { printf("Valid Block\n"); }
     ;
 
+/* Return */
+return_stmt:
+    RETURN expression SEMICOLON
+    { printf("Valid Return Statement\n"); }
+    ;
+
+/* Condition */
 condition:
       expression RELOP expression
     | expression
     ;
 
+/* Expression */
 expression:
       expression ADDOP term
     | term

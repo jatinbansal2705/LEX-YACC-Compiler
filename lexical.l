@@ -26,7 +26,8 @@ int yywrap(void) { return 1; }
 "*"|"/" { return MULOP; }
 
 /* Delimiters */
-"{"|"}" { return BRACE; }
+"{" { return BRACE; }
+"}" { return BRACE; }
 ";"     { return SEMICOLON; }
 ","     { return COMMA; }
 "("     { return LPAREN; }
