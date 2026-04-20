@@ -3,6 +3,7 @@
 #include <stdlib.h>
 void yyerror(const char *s);
 int yylex();
+extern FILE *yyin;
 %}
 
 %token TYPE IF WHILE
@@ -39,6 +40,7 @@ void yyerror(const char *s){
 }
 
 int main(){
+    yyin = fopen("input.c","r");
     yyparse();
     return 0;
 }
