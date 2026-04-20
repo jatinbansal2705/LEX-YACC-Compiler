@@ -28,8 +28,24 @@ declaration:
     { printf("Valid Declaration\n"); }
     ;
 
+expression:
+      expression ADDOP term
+    | term
+    ;
+
+term:
+      term MULOP factor
+    | factor
+    ;
+
+factor:
+      ID
+    | INT_CONST
+    | LPAREN expression RPAREN
+    ;
+
 assignment:
-    ID ASSIGN INT_CONST SEMICOLON
+    ID ASSIGN expression SEMICOLON
     { printf("Valid Assignment\n"); }
     ;
 
