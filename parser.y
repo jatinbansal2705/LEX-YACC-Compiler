@@ -21,8 +21,14 @@ program:
 statement:
       declaration
     | assignment
+    | while_stmt
     ;
 
+while_stmt:
+    WHILE LPAREN expression RPAREN statement
+    { printf("Valid WHILE Statement\n"); }
+    ;
+    
 declaration:
     TYPE ID SEMICOLON
     { printf("Valid Declaration\n"); }
