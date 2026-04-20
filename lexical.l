@@ -7,34 +7,31 @@ int yywrap(void) { return 1; }
 
 %%
 
-"if"        { return IF; }
-"else"      { return ELSE; }
-"while"     { return WHILE; }
-"return"    { return RETURN; }
+"if"                { return IF; }
+"else"              { return ELSE; }
+"while"             { return WHILE; }
+"return"            { return RETURN; }
 "int"|"float"|"char" { return TYPE; }
 
-[0-9]+\.[0-9]+ { return FLOAT_CONST; }
-[0-9]+         { return INT_CONST; }
+[0-9]+\.[0-9]+      { return FLOAT_CONST; }
+[0-9]+              { return INT_CONST; }
 
 [a-zA-Z_][a-zA-Z0-9_]* { return ID; }
 
 "=="|"!="|"<="|">="|"<"|">" { return RELOP; }
+"="                 { return ASSIGN; }
+"+"|"-"             { return ADDOP; }
+"*"|"/"             { return MULOP; }
 
-"=" { return ASSIGN; }
+"{"                 { return LBRACE; }
+"}"                 { return RBRACE; }
+";"                 { return SEMICOLON; }
+","                 { return COMMA; }
+"("                 { return LPAREN; }
+")"                 { return RPAREN; }
 
-"+"|"-" { return ADDOP; }
-"*"|"/" { return MULOP; }
+[ \t\n\r]+          ;
 
-/* Delimiters */
-"{" { return BRACE; }
-"}" { return BRACE; }
-";"     { return SEMICOLON; }
-","     { return COMMA; }
-"("     { return LPAREN; }
-")"     { return RPAREN; }
+.                   { printf("Lexical Error: %s\n", yytext); }
 
-/* Ignore whitespace */
-[ \t\n]+ ;
-
-. { printf("ERROR: Invalid token '%s'\n", yytext); }
 %%

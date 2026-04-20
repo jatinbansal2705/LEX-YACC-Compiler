@@ -11,17 +11,21 @@ extern FILE *yyin;
 %token IF ELSE WHILE RETURN TYPE
 %token ID INT_CONST FLOAT_CONST
 %token RELOP ASSIGN ADDOP MULOP
-%token SEMICOLON COMMA LPAREN RPAREN BRACE
+%token SEMICOLON COMMA LPAREN RPAREN LBRACE RBRACE
 
-/* 🔥 Fix for dangling else */
-%nonassoc IFX
+/* Precedence for Dangling Else */
+%nonassoc LOWER_THAN_ELSE
 %nonassoc ELSE
 
 %%
 
+/* Entry point */
+start: program ;
+
+/* Allows for multiple statements or an empty file/block */
 program:
       program statement
-    | statement
+    | /* epsilon */
     ;
 
 statement:
@@ -30,56 +34,52 @@ statement:
     | if_stmt
     | while_stmt
     | block
-    | return_stmt
+    | SEMICOLON
     ;
 
-/* Declaration */
 declaration:
     TYPE ID SEMICOLON
-    { printf("Valid Declaration\n"); }
+    {
+        printf("Valid Declaration\n");
+    }
     ;
 
-/* Assignment */
 assignment:
     ID ASSIGN expression SEMICOLON
-    { printf("Valid Assignment\n"); }
+    {
+        printf("Valid Assignment\n");
+    }
     ;
 
-/* 🔥 Fixed IF-ELSE */
 if_stmt:
-    IF LPAREN condition RPAREN statement %prec IFX
-    { printf("Valid IF Statement\n"); }
-  | IF LPAREN condition RPAREN statement ELSE statement
-    { printf("Valid IF-ELSE Statement\n"); }
+      IF LPAREN expression RPAREN statement %prec LOWER_THAN_ELSE
+      { printf("Valid IF Statement\n"); }
+    | IF LPAREN expression RPAREN statement ELSE statement
+      { printf("Valid IF-ELSE Statement\n"); }
     ;
 
-/* While */
 while_stmt:
-    WHILE LPAREN condition RPAREN statement
-    { printf("Valid WHILE Statement\n"); }
+    WHILE LPAREN expression RPAREN statement
+    {
+        printf("Valid WHILE Statement\n");
+    }
     ;
 
-/* Block */
 block:
-    BRACE program BRACE
-    { printf("Valid Block\n"); }
+    LBRACE program RBRACE
+    {
+        printf("Valid Block\n");
+    }
     ;
 
-/* Return */
-return_stmt:
-    RETURN expression SEMICOLON
-    { printf("Valid Return Statement\n"); }
-    ;
-
-/* Condition */
-condition:
-      expression RELOP expression
-    | expression
-    ;
-
-/* Expression */
+/* Logic and Math Expressions */
 expression:
-      expression ADDOP term
+      math_expr
+    | math_expr RELOP math_expr
+    ;
+
+math_expr:
+      math_expr ADDOP term
     | term
     ;
 
@@ -97,12 +97,10 @@ factor:
 
 %%
 
-/* Error Handling */
 void yyerror(const char *s) {
-    printf("Syntax Error: %s\n", s);
+    fprintf(stderr, "Syntax Error: %s\n", s);
 }
 
-/* Main */
 int main() {
     yyin = fopen("input.c", "r");
 
