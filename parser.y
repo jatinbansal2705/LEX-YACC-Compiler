@@ -68,6 +68,10 @@ void yyerror(const char *s){
     printf("Syntax Error\n");
 }
 
+void yyerror(const char *s){
+    printf("Syntax Error: %s\n", s);
+}
+
 int main(){
     yyin = fopen("input.c","r");
     yyparse();
