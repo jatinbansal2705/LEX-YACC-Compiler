@@ -1,27 +1,39 @@
 %{
 #include <stdio.h>
 #include "parser.tab.h"
-int yywrap(void){ return 1; }
+
+int yywrap(void) { return 1; }
 %}
 
 %%
-"int"|"float"|"char" { return TYPE; }
-"if" { return IF; }
-"while" { return WHILE; }
 
-[0-9]+ { return INT_CONST; }
+"if"        { return IF; }
+"else"      { return ELSE; }
+"while"     { return WHILE; }
+"return"    { return RETURN; }
+"int"|"float"|"char" { return TYPE; }
+
+[0-9]+\.[0-9]+ { return FLOAT_CONST; }
+[0-9]+         { return INT_CONST; }
+
 [a-zA-Z_][a-zA-Z0-9_]* { return ID; }
+
+"=="|"!="|"<="|">="|"<"|">" { return RELOP; }
+
+"=" { return ASSIGN; }
 
 "+"|"-" { return ADDOP; }
 "*"|"/" { return MULOP; }
+
+/* Delimiters */
 "{"|"}" { return BRACE; }
-"=" { return ASSIGN; }
+";"     { return SEMICOLON; }
+","     { return COMMA; }
+"("     { return LPAREN; }
+")"     { return RPAREN; }
 
-";" { return SEMICOLON; }
-"(" { return LPAREN; }
-")" { return RPAREN; }
-
+/* Ignore whitespace */
 [ \t\n]+ ;
 
-. { printf("Invalid token: %s\n", yytext); }
+. { printf("ERROR: Invalid token '%s'\n", yytext); }
 %%

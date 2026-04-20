@@ -1,29 +1,53 @@
 %{
 #include <stdio.h>
 #include <stdlib.h>
+
 void yyerror(const char *s);
 int yylex();
 extern FILE *yyin;
 %}
 
-%token TYPE IF WHILE
-%token ID INT_CONST
-%token ADDOP MULOP ASSIGN
-%token SEMICOLON LPAREN RPAREN
-%token BRACE
+/* Tokens */
+%token IF ELSE WHILE RETURN TYPE
+%token ID INT_CONST FLOAT_CONST
+%token RELOP ASSIGN ADDOP MULOP
+%token SEMICOLON COMMA LPAREN RPAREN BRACE
 
 %%
 
 program:
-    program statement
+      program statement
     | statement
     ;
 
 statement:
       declaration
     | assignment
+    | if_stmt
     | while_stmt
     | block
+    ;
+
+declaration:
+    TYPE ID SEMICOLON
+    { printf("Valid Declaration\n"); }
+    ;
+
+assignment:
+    ID ASSIGN expression SEMICOLON
+    { printf("Valid Assignment\n"); }
+    ;
+
+if_stmt:
+    IF LPAREN condition RPAREN statement
+    { printf("Valid IF Statement\n"); }
+  | IF LPAREN condition RPAREN statement ELSE statement
+    { printf("Valid IF-ELSE Statement\n"); }
+    ;
+
+while_stmt:
+    WHILE LPAREN condition RPAREN statement
+    { printf("Valid WHILE Statement\n"); }
     ;
 
 block:
@@ -31,14 +55,9 @@ block:
     { printf("Valid Block\n"); }
     ;
 
-while_stmt:
-    WHILE LPAREN expression RPAREN statement
-    { printf("Valid WHILE Statement\n"); }
-    ;
-
-declaration:
-    TYPE ID SEMICOLON
-    { printf("Valid Declaration\n"); }
+condition:
+      expression RELOP expression
+    | expression
     ;
 
 expression:
@@ -54,26 +73,26 @@ term:
 factor:
       ID
     | INT_CONST
+    | FLOAT_CONST
     | LPAREN expression RPAREN
-    ;
-
-assignment:
-    ID ASSIGN expression SEMICOLON
-    { printf("Valid Assignment\n"); }
     ;
 
 %%
 
-void yyerror(const char *s){
-    printf("Syntax Error\n");
-}
-
-void yyerror(const char *s){
+/* Error Handling */
+void yyerror(const char *s) {
     printf("Syntax Error: %s\n", s);
 }
 
-int main(){
-    yyin = fopen("input.c","r");
+/* Main */
+int main() {
+    yyin = fopen("input.c", "r");
+
+    if (!yyin) {
+        printf("Error opening file\n");
+        return 1;
+    }
+
     yyparse();
     return 0;
 }
